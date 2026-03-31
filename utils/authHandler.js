@@ -37,7 +37,7 @@ module.exports = {
     CheckRole: function (requiredRole) {
         return function (req, res, next) {
             let user = req.user;
-            let currentRole = user.role.name;
+            let currentRole = user.role ? user.role.name : "USER"; // Check null
             if (requiredRole.includes(currentRole)) {
                 next()
             } else {

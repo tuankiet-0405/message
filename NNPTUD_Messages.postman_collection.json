@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "NNPTUD - Messages API",
+    "description": "Bộ API quản lý tin nhắn cá nhân cho user.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Đăng ký tài khoản (Register)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"<ĐIỀN_USERNAME_MỚI>\",\n  \"password\": \"<ĐIỀN_PASSWORD_MỚI>\",\n  \"email\": \"<ĐIỀN_EMAIL_MỚI>@gmail.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/auth/register",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "1. Đăng nhập (Tự động lấy Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var token = pm.response.text();",
+              "    pm.collectionVariables.set(\"token\", token);",
+              "    console.log(\"Đã tự động lưu token!\");",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"<ĐIỀN_USERNAME_CỦA_BẠN>\",\n  \"password\": \"<ĐIỀN_PASSWORD_CỦA_BẠN>\"\n}"
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/auth/login",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "2. Xem danh sách User (Để copy userID)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/api/v1/messages/users",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "messages", "users"]
+        }
+      }
+    },
+    {
+      "name": "3. Lấy danh sách chat gần nhất",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/api/v1/messages",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "messages"]
+        }
+      }
+    },
+    {
+      "name": "4. Lấy tin nhắn giữa 2 user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/api/v1/messages/{{userID}}",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "messages", "{{userID}}"]
+        }
+      }
+    },
+    {
+      "name": "5. Gửi tin nhắn (Text)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"{{userID}}\",\n  \"type\": \"text\",\n  \"text\": \"Hello, test gửi tin nhắn chữ!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/messages",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "messages"]
+        }
+      }
+    },
+    {
+      "name": "6. Upload File (Tự lấy đường dẫn)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    // Lưu tên file server trả về vào biến",
+              "    pm.collectionVariables.set(\"filePath\", jsonData.filename);",
+              "    console.log(\"Đã tự động lưu đường dẫn file!\");",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/upload/an_image",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "upload", "an_image"]
+        }
+      }
+    },
+    {
+      "name": "7. Gửi tin nhắn (File)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"{{userID}}\",\n  \"type\": \"file\",\n  \"text\": \"{{filePath}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/messages",
+          "host": ["{{baseURL}}"],
+          "path": ["api", "v1", "messages"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filePath",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
